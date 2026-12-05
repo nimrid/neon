@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NEON — Pick a Side. Beat the Rival.</title>
+  <meta name="description" content="Head-to-head asset matchups across crypto, US stocks, and pre-IPO titans. Back who outperforms — win even when the whole market dips." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to matchups</a>
+
+  <!-- STICKY ARCHITECTURAL HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <a href="#top" class="wordmark" aria-label="NEON home">
+          <span class="wordmark-badge" aria-hidden="true">N</span>
+          <span class="wordmark-text">NEON</span>
+        </a>
+        <span class="live-pill" id="asset-count-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Connecting Phoenix...</span>
+        </span>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#arenas-section" class="nav-link active" data-nav="arenas">Arenas</a>
+        <a href="#forge-section" class="nav-link" data-nav="forge">Create Matchup</a>
+        <a href="#scoreboard-section" class="nav-link" data-nav="scoreboard">
+          Scoreboard
+          <span class="nav-count" id="nav-active-count">0</span>
+        </a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="mode-toggle" role="group" aria-label="Execution mode">
+          <button type="button" class="mode-seg active" id="mode-practice-btn" aria-pressed="true">Practice</button>
+          <button type="button" class="mode-seg" id="mode-live-btn" aria-pressed="false">Live Solana</button>
+        </div>
+
+        <button type="button" class="btn btn-ink wallet-btn" id="wallet-trigger-btn">
+          Connect Wallet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <!-- EDITORIAL HERO INTRO -->
+    <section class="hero-intro" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">HEAD-TO-HEAD ASSET ARENAS · POWERED BY PHOENIX CROSS-MARGIN</p>
+        <h1>Pick who outperforms.<br />Cash out <span class="serif-accent">anytime.</span></h1>
+      </div>
+      <p class="hero-explainer">
+        Pit crypto against Wall Street, gold against Bitcoin, or invent your own rivalry across <strong>115 live Phoenix assets</strong>.
+        Because cross-margin legs offset each other, <strong>only the gap matters</strong> — you still win even if the entire market drops.
+      </p>
+    </section>
+
+    <!-- MAIN EVENT SPOTLIGHT (OBSIDIAN BROADCAST STAGE) -->
+    <section class="spotlight-stage" id="spotlight-stage" aria-label="Main event matchup">
+      <div class="spotlight-top">
+        <div class="spotlight-label-row">
+          <span class="volt-tag">MAIN EVENT</span>
+          <span class="spotlight-meta" id="spotlight-category">FRONTIER TITANS</span>
+        </div>
+        <div class="spotlight-controls">
+          <div class="spotlight-switcher" id="spotlight-switcher" role="tablist" aria-label="Featured rivalries">
+            <!-- Populated dynamically -->
+          </div>
+          <button type="button" class="spot-auto-btn" id="spotlight-auto-btn" aria-label="Pause Main Event auto-rotation" aria-pressed="false" title="Pause auto-carousel">⏸</button>
+        </div>
+      </div>
+
+      <div class="spotlight-body" id="spotlight-body">
+        <!-- Skeleton while loading -->
+        <div class="skeleton-hero">
+          <div class="skel-bar skel-lg"></div>
+          <div class="skel-bar skel-md"></div>
+          <div class="skel-chart"></div>
+        </div>
+      </div>
+
+      <div class="spotlight-progress-track" aria-hidden="true">
+        <div class="spotlight-progress-bar" id="spotlight-progress-bar"></div>
+      </div>
+    </section>
+
+    <!-- LIVE SCOREBOARD (YOUR ACTIVE MATCHUPS) -->
+    <section class="scoreboard-section" id="scoreboard-section" aria-labelledby="scoreboard-heading">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">LIVE SCOREBOARD</p>
+          <h2 id="scoreboard-heading">Your Active Matchups</h2>
+        </div>
+
+        <div class="account-strip" id="account-strip">
+          <div class="balance-pill" id="balance-pill">
+            <span class="balance-label" id="balance-label">Demo Stack</span>
+            <span class="balance-val mono" id="balance-val">$1,000.00</span>
+            <span class="balance-delta mono hidden" id="balance-delta"></span>
+          </div>
+          <div class="health-pill mono hidden" id="health-pill" role="status">
+            <span class="health-dot" id="health-dot" aria-hidden="true"></span>
+            <span id="health-text">Health: Safe</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="open-history-btn">
+            History <span class="mono history-btn-badge" id="history-btn-badge">0</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="reset-demo-btn">Reset $1k</button>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="open-deposit-btn">Deposit / Withdraw</button>
+          <button type="button" class="btn btn-volt btn-sm hidden" id="onboard-inline-btn">Activate Phoenix</button>
+        </div>
+      </div>
+
+      <div id="scoreboard-grid" class="scoreboard-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- CREATE CUSTOM MATCHUP STUDIO -->
+    <section class="forge-section" id="forge-section" aria-labelledby="forge-heading">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">CUSTOM RIVALRY STUDIO</p>
+          <h2 id="forge-heading">Create Any Matchup</h2>
+        </div>
+        <div class="forge-toolbar">
+          <button type="button" class="btn btn-outline btn-sm" id="forge-swap-btn">⇄ Swap Sides</button>
+          <button type="button" class="btn btn-outline btn-sm" id="forge-random-btn">⚄ Surprise Me</button>
+          <button type="button" class="btn btn-outline btn-sm" id="forge-share-btn">Copy Link</button>
+        </div>
+      </div>
+
+      <div class="forge-card">
+        <div class="forge-corners">
+          <!-- LEFT CORNER PICKER -->
+          <div class="corner-bay corner-bay-a">
+            <div class="corner-bay-head">
+              <span class="corner-badge corner-a">CORNER A</span>
+              <span class="corner-role">Your Pick / Rival</span>
+            </div>
+            <div class="picker-wrap">
+              <label for="forge-left-search" class="visually-hidden">Search Corner A asset</label>
+              <input
+                id="forge-left-search"
+                type="search"
+                class="picker-search"
+                placeholder="Search 115 assets (NVDA, SOL, GOLD, SPCX...)"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <div class="picker-results hidden" id="forge-left-results" role="listbox" aria-label="Corner A asset options"></div>
+            </div>
+            <div class="selected-fighter-box" id="forge-left-preview"></div>
+          </div>
+
+          <!-- CENTER VS MEDALLION -->
+          <div class="forge-vs-col" aria-hidden="true">
+            <span class="vs-medallion">vs.</span>
+          </div>
+
+          <!-- RIGHT CORNER PICKER -->
+          <div class="corner-bay corner-bay-b">
+            <div class="corner-bay-head">
+              <span class="corner-badge corner-b">CORNER B</span>
+              <span class="corner-role">The Challenger</span>
+            </div>
+            <div class="picker-wrap">
+              <label for="forge-right-search" class="visually-hidden">Search Corner B asset</label>
+              <input
+                id="forge-right-search"
+                type="search"
+                class="picker-search"
+                placeholder="Search 115 assets (TSLA, ETH, SILVER, ANT...)"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <div class="picker-results hidden" id="forge-right-results" role="listbox" aria-label="Corner B asset options"></div>
+            </div>
+            <div class="selected-fighter-box" id="forge-right-preview"></div>
+          </div>
+        </div>
+
+        <!-- LIVE CUSTOM MATCHUP PREVIEW + CHART -->
+        <div class="forge-preview-bar">
+          <div class="forge-chart-panel">
+            <div class="forge-chart-head">
+              <span class="forge-spread-title" id="forge-spread-title">24h Relative Spread</span>
+              <div class="forge-chart-meta">
+                <span class="mono forge-spread-delta" id="forge-spread-delta">--</span>
+                <div class="tf-switch on-light" id="forge-tf-switch" role="group" aria-label="Custom matchup timeframe">
+                  <button type="button" class="tf-btn active" data-forge-tf="24h" aria-pressed="true">24H</button>
+                  <button type="button" class="tf-btn" data-forge-tf="7d" aria-pressed="false">7D</button>
+                </div>
+              </div>
+            </div>
+            <div class="mini-chart-wrap interactive-chart-wrap">
+              <svg id="forge-chart" viewBox="0 0 460 110" preserveAspectRatio="none" role="img" aria-label="Custom matchup spread chart"></svg>
+              <div class="chart-tooltip hidden" id="forge-chart-tooltip" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="forge-cta-panel">
+            <div class="forge-edge-note" id="forge-edge-note">
+              Cross-margin netted pair — enter both sides in one flow.
+            </div>
+            <div class="forge-action-pair">
+              <button type="button" class="btn btn-corner-a" id="forge-back-left-btn">Back Left</button>
+              <button type="button" class="btn btn-corner-b" id="forge-back-right-btn">Back Right</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURATED FIGHT CARD GRID -->
+    <section class="arenas-section" id="arenas-section" aria-labelledby="arenas-heading">
+      <div class="section-header arenas-header">
+        <div>
+          <p class="section-kicker">THE FIGHT CARD</p>
+          <h2 id="arenas-heading">Live Rivalries</h2>
+        </div>
+
+        <search class="arenas-controls" aria-label="Filter rivalries">
+          <div class="filter-pills" id="category-filters" role="group" aria-label="Rivalry categories">
+            <button type="button" class="pill active" data-cat="all" aria-pressed="true">All</button>
+            <button type="button" class="pill pill-squad" data-cat="squads" aria-pressed="false">Squads (2v2)</button>
+            <button type="button" class="pill" data-cat="frontier" aria-pressed="false">Frontier</button>
+            <button type="button" class="pill" data-cat="commodities" aria-pressed="false">Gold &amp; Metals</button>
+            <button type="button" class="pill" data-cat="ai_tech" aria-pressed="false">AI &amp; Tech</button>
+            <button type="button" class="pill" data-cat="crypto" aria-pressed="false">Crypto</button>
+            <button type="button" class="pill" data-cat="wall_st_vs_crypto" aria-pressed="false">Wall St vs Crypto</button>
+            <button type="button" class="pill" data-cat="memes" aria-pressed="false">Memes</button>
+          </div>
+          <label for="arena-search" class="visually-hidden">Search rivalries</label>
+          <input
+            id="arena-search"
+            type="search"
+            class="arena-search-input"
+            placeholder="Filter by ticker or theme..."
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+          />
+        </search>
+      </div>
+
+      <!-- MULTI-LEG SQUAD BATTLES (1v2 & 2v2 PHOENIX CROSS-MARGIN BASKETS) -->
+      <div class="squads-deck" id="squads-deck">
+        <div class="squads-deck-head">
+          <div class="squads-deck-title-row">
+            <span class="volt-tag">SQUAD BATTLES</span>
+            <span class="squads-deck-sub">Multi-leg Phoenix Cross-Margin baskets · 100% dollar-neutral</span>
+          </div>
+          <span class="mono field-hint">1v2 &amp; 2v2 Team Matchups</span>
+        </div>
+        <div id="squads-grid" class="squads-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div id="arenas-grid" class="arenas-grid">
+        <!-- Skeleton cards on first load -->
+        <div class="matchup-card skeleton-card"><div class="skel-bar skel-md"></div><div class="skel-bar skel-lg"></div><div class="skel-bar skel-sm"></div></div>
+        <div class="matchup-card skeleton-card"><div class="skel-bar skel-md"></div><div class="skel-bar skel-lg"></div><div class="skel-bar skel-sm"></div></div>
+        <div class="matchup-card skeleton-card"><div class="skel-bar skel-md"></div><div class="skel-bar skel-lg"></div><div class="skel-bar skel-sm"></div></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS STRIP (CLEAR, CONSUMER-FRIENDLY) -->
+    <section class="how-section" aria-labelledby="how-heading">
+      <div class="how-grid">
+        <div class="how-title-col">
+          <p class="section-kicker">UNDER THE HOOD</p>
+          <h2 id="how-heading">Real Phoenix perps.<br />Zero orderbook clutter.</h2>
+        </div>
+        <div class="how-step">
+          <span class="step-num mono">01</span>
+          <h3>Market-Neutral Core</h3>
+          <p>Backing SOL over ETH opens Long SOL-PERP and Short ETH-PERP inside one Phoenix Cross-Margin account.</p>
+        </div>
+        <div class="how-step">
+          <span class="step-num mono">02</span>
+          <h3>Win Even in Crashes</h3>
+          <p>If the whole market drops — SOL -8%, ETH -14% — your short absorbs the crash and you pocket the +6% spread.</p>
+        </div>
+        <div class="how-step">
+          <span class="step-num mono">03</span>
+          <h3>24/7 Cash Out</h3>
+          <p>No waiting weeks for a prediction market resolution. Close both legs atomically with one reduce-only click.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="mono">NEON · Built for Solana Perps &amp; Prediction Markets Hackathon</span>
+      <span class="footer-links">
+        <span>Powered by Phoenix Rise 0.14 on Solana</span>
+        <span aria-hidden="true">·</span>
+        <span>Non-custodial client execution</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- NATIVE MODAL 1: MATCHUP SLIP -->
+  <dialog id="slip-dialog" class="neon-dialog slip-dialog" closedby="any" aria-labelledby="slip-title">
+    <div class="dialog-shell">
+      <div class="slip-header">
+        <div>
+          <span class="volt-tag" id="slip-mode-badge">PRACTICE ARENA</span>
+          <h2 id="slip-title" class="slip-title">Back SOL over ETH</h2>
+        </div>
+        <button type="button" class="icon-close-btn" id="close-slip-btn" aria-label="Close matchup slip">✕</button>
+      </div>
+
+      <form id="slip-form" class="slip-body" novalidate>
+        <!-- MATCHUP BANNER + FLIP -->
+        <div class="slip-pair-strip">
+          <div class="slip-fighter-chip" id="slip-winner-chip"></div>
+          <button type="button" class="flip-btn" id="slip-flip-btn" title="Switch which side you're backing">
+            ⇄ Flip Side
+          </button>
+          <div class="slip-fighter-chip rival" id="slip-rival-chip"></div>
+        </div>
+
+        <!-- STAKE INPUT -->
+        <div class="form-field">
+          <div class="field-top">
+            <label for="slip-stake">Your Stake (USDC)</label>
+            <span class="field-hint mono" id="slip-avail-hint">Available: $1,000.00</span>
+          </div>
+          <div class="stake-input-row">
+            <span class="currency-prefix mono" aria-hidden="true">$</span>
+            <input
+              id="slip-stake"
+              name="stake"
+              type="text"
+              inputmode="decimal"
+              value="100"
+              required
+              autocomplete="off"
+              aria-describedby="slip-stake-err"
+            />
+          </div>
+          <div class="quick-stakes" role="group" aria-label="Quick stake amounts">
+            <button type="button" class="chip-btn" data-stake="25">$25</button>
+            <button type="button" class="chip-btn" data-stake="100">$100</button>
+            <button type="button" class="chip-btn" data-stake="250">$250</button>
+            <button type="button" class="chip-btn" data-stake="500">$500</button>
+          </div>
+          <p class="field-error" id="slip-stake-err" role="alert"></p>
+        </div>
+
+        <!-- DYNAMIC PER-MARKET MAX LEVERAGE -->
+        <fieldset class="intensity-fieldset">
+          <div class="field-top" style="margin-bottom:6px">
+            <legend style="margin:0">Intensity Multiplier</legend>
+            <span class="field-hint mono" id="slip-max-lev-hint">Pair max: 25x</span>
+          </div>
+          <div class="intensity-grid intensity-grid-4" id="slip-lev-presets">
+            <button type="button" class="lev-preset-btn" data-lev="1"><strong class="mono">1x</strong><span>Chill</span></button>
+            <button type="button" class="lev-preset-btn active" data-lev="2"><strong class="mono">2x</strong><span>Classic</span></button>
+            <button type="button" class="lev-preset-btn" data-lev="5"><strong class="mono">5x</strong><span>Turbo</span></button>
+            <button type="button" class="lev-preset-btn" data-lev="10" id="slip-lev-max-btn"><strong class="mono">10x</strong><span>Pro</span></button>
+          </div>
+          <div class="lev-slider-row">
+            <label for="slip-lev-slider" class="visually-hidden">Custom leverage multiplier</label>
+            <input id="slip-lev-slider" type="range" min="1" max="25" step="1" value="2" />
+            <span class="mono lev-current-pill" id="slip-lev-readout">2x</span>
+          </div>
+        </fieldset>
+
+        <!-- AUTO-GUARDRAILS (HONEST PRACTICE vs LIVE LABELING) -->
+        <div class="guardrail-box">
+          <div class="guardrail-head">
+            <label class="toggle-label" for="slip-guard-toggle">
+              <input type="checkbox" id="slip-guard-toggle" checked />
+              <span id="slip-guard-title">Auto-Cash-Out Guardrails</span>
+            </label>
+            <span class="mono guardrail-tag">TP +25% · SL -15%</span>
+          </div>
+          <p class="field-hint" id="slip-guard-desc" style="margin:-4px 0 0;font-size:11px">Auto-settles on live Phoenix WebSocket ticks.</p>
+          <div class="guardrail-inputs" id="guardrail-inputs">
+            <div class="mini-field">
+              <label for="slip-tp">Take Profit (+%)</label>
+              <input id="slip-tp" type="text" inputmode="decimal" value="25" />
+            </div>
+            <div class="mini-field">
+              <label for="slip-sl">Stop Loss (-%)</label>
+              <input id="slip-sl" type="text" inputmode="decimal" value="15" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PLAIN-ENGLISH PAYOFF PREVIEW -->
+        <div class="outcome-card">
+          <div class="outcome-title">How you win</div>
+          <div class="outcome-row">
+            <span id="outcome-win-label">Winner beats rival by +5%</span>
+            <strong class="mono pos" id="outcome-win-val">+$10.00 (+10%)</strong>
+          </div>
+          <div class="outcome-row">
+            <span>Whole market drops (-8% vs -13%)</span>
+            <strong class="mono pos" id="outcome-crash-val">+$10.00 (Still win)</strong>
+          </div>
+          <div class="outcome-row">
+            <span id="outcome-lose-label">Rival beats winner by +5%</span>
+            <strong class="mono neg" id="outcome-lose-val">-$10.00 (-10%)</strong>
+          </div>
+          <div class="outcome-footnote" id="outcome-funding-note"></div>
+        </div>
+
+        <!-- UNDERLYING PHOENIX LEGS PREVIEW -->
+        <div class="legs-breakdown" id="slip-legs-breakdown">
+          <div class="legs-row">
+            <span>Phoenix Cross-Margin Legs</span>
+            <span class="mono" id="slip-legs-summary">Long $200 SOL · Short $200 ETH</span>
+          </div>
+          <div class="legs-row">
+            <span>Phoenix CLOB Execution</span>
+            <span class="mono" id="slip-clob-quality">Checking live book depth...</span>
+          </div>
+          <div class="legs-row">
+            <span>Execution Path</span>
+            <span class="mono" id="slip-exec-mode">Instant Practice (Live Phoenix Prices)</span>
+          </div>
+        </div>
+
+        <!-- TRANSACTION TIMELINE / FEEDBACK -->
+        <div class="tx-status-box hidden" id="slip-tx-status" role="status" aria-live="polite"></div>
+
+        <div class="slip-actions">
+          <button type="submit" class="btn btn-corner-a btn-lg btn-full" id="slip-submit-btn">
+            Lock In $100 Matchup
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- NATIVE MODAL 2: WALLET & ACCOUNT -->
+  <dialog id="wallet-dialog" class="neon-dialog" closedby="any" aria-labelledby="wallet-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h2 id="wallet-dialog-title">Solana Wallet</h2>
+        <button type="button" class="icon-close-btn" id="close-wallet-btn" aria-label="Close wallet dialog">✕</button>
+      </div>
+
+      <div id="wallet-disconnected-view">
+        <p class="dialog-sub">Connect Solflare, Phantom, Backpack, or any Solana Wallet Standard extension to execute live Phoenix matchups.</p>
+        <div id="wallet-list" class="wallet-list"></div>
+      </div>
+
+      <div id="wallet-connected-view" class="hidden">
+        <div class="connected-card">
+          <div class="connected-top">
+            <span class="status-dot-live" aria-hidden="true"></span>
+            <span id="connected-wallet-name" class="connected-name">Solflare</span>
+            <span class="cluster-chip mono" id="connected-cluster-chip">Mainnet</span>
+          </div>
+          <div class="address-row">
+            <code id="connected-address" class="mono address-code">--</code>
+            <button type="button" class="btn btn-outline btn-xs" id="copy-address-btn">Copy</button>
+            <a id="explorer-account-link" class="btn btn-outline btn-xs" href="#" target="_blank" rel="noreferrer">Solscan ↗</a>
+          </div>
+          <div class="phoenix-status-row" id="wallet-phoenix-status">Checking Phoenix Cross-Margin account...</div>
+        </div>
+
+        <div class="wallet-action-grid">
+          <button type="button" class="btn btn-ink" id="wallet-deposit-btn">Deposit / Withdraw</button>
+          <button type="button" class="btn btn-outline" id="wallet-onboard-btn">Activate Phoenix</button>
+        </div>
+
+        <button type="button" class="btn btn-volt btn-full hidden" id="wallet-surfpool-fund-btn" style="margin:0 20px 10px;width:calc(100% - 40px)">
+          ⚡ Fund Surfpool (+5 SOL &amp; $2,500 USDC)
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-full" id="disconnect-wallet-btn">Disconnect Wallet</button>
+      </div>
+
+      <!-- ADVANCED NETWORK SETTINGS (TUCKED AWAY FROM CONSUMER UI) -->
+      <details class="advanced-network">
+        <summary>Network &amp; RPC Settings</summary>
+        <div class="network-fields">
+          <label for="cluster-select">Solana Cluster</label>
+          <select id="cluster-select">
+            <option value="mainnet">Mainnet-Beta</option>
+            <option value="surfpool">Local Surfpool Fork (127.0.0.1:8899)</option>
+            <option value="custom">Custom Mainnet RPC</option>
+          </select>
+          <p class="field-hint" style="margin:0;line-height:1.4">
+            Surfpool &amp; Custom RPC use <strong>sign-only</strong> in your wallet and broadcast through NEON directly to your RPC — works with Phantom, Solflare &amp; Backpack without changing wallet network settings.
+          </p>
+          <label for="custom-rpc-input" class="hidden" id="custom-rpc-label">Custom RPC URL</label>
+          <input id="custom-rpc-input" type="url" placeholder="https://mainnet.helius-rpc.com/..." class="hidden" />
+        </div>
+      </details>
+    </div>
+  </dialog>
+
+  <!-- NATIVE MODAL 3: DEPOSIT & WITHDRAW USDC -->
+  <dialog id="deposit-dialog" class="neon-dialog" closedby="any" aria-labelledby="deposit-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h2 id="deposit-dialog-title">Phoenix USDC Margin</h2>
+        <button type="button" class="icon-close-btn" id="close-deposit-btn" aria-label="Close margin dialog">✕</button>
+      </div>
+      <form id="deposit-form" class="deposit-form" novalidate>
+        <div class="cash-tabs" role="tablist" aria-label="Margin transfer direction">
+          <button type="button" class="cash-tab active" id="tab-deposit" role="tab" aria-selected="true">Deposit USDC</button>
+          <button type="button" class="cash-tab" id="tab-withdraw" role="tab" aria-selected="false">Withdraw USDC</button>
+        </div>
+        <p class="dialog-sub" id="cash-dialog-sub">Funds stay non-custodial inside your personal Phoenix Cross-Margin account on Solana.</p>
+        <div class="form-field">
+          <div class="field-top">
+            <label for="deposit-amount">Amount (USDC)</label>
+            <span class="field-hint mono" id="cash-avail-hint">Wallet: $0.00</span>
+          </div>
+          <div class="stake-input-row">
+            <span class="currency-prefix mono" aria-hidden="true">$</span>
+            <input id="deposit-amount" name="amount" type="text" inputmode="decimal" value="100" required />
+          </div>
+          <div class="quick-stakes" style="grid-template-columns:repeat(3,1fr)">
+            <button type="button" class="chip-btn" data-cash-pct="0.25">25%</button>
+            <button type="button" class="chip-btn" data-cash-pct="0.5">50%</button>
+            <button type="button" class="chip-btn" data-cash-pct="1">Max</button>
+          </div>
+        </div>
+        <div class="tx-status-box hidden" id="deposit-tx-status" role="status" aria-live="polite"></div>
+        <button type="submit" class="btn btn-ink btn-lg btn-full" id="confirm-deposit-btn">Deposit $100 USDC</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- NATIVE MODAL 4: SHAREABLE MATCHUP POSTER -->
+  <dialog id="share-dialog" class="neon-dialog share-dialog" closedby="any" aria-labelledby="share-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h2 id="share-dialog-title">Matchup Ticket Poster</h2>
+        <button type="button" class="icon-close-btn" id="close-share-btn" aria-label="Close share dialog">✕</button>
+      </div>
+      <div class="poster-card" id="poster-card">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="share-actions share-actions-grid">
+        <button type="button" class="btn btn-ink" id="download-poster-png-btn">Download PNG</button>
+        <button type="button" class="btn btn-volt" id="copy-poster-img-btn">Copy Image</button>
+        <button type="button" class="btn btn-outline btn-sm" id="copy-poster-text-btn">Copy Callout</button>
+        <button type="button" class="btn btn-outline btn-sm" id="copy-poster-link-btn">Copy Arena Link</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- NATIVE MODAL 5: MATCHUP HISTORY LEDGER -->
+  <dialog id="history-dialog" class="neon-dialog history-dialog" closedby="any" aria-labelledby="history-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <span class="cat-stamp">SETTLED LEDGER</span>
+          <h2 id="history-dialog-title">Matchup History</h2>
+        </div>
+        <button type="button" class="icon-close-btn" id="close-history-btn" aria-label="Close history dialog">✕</button>
+      </div>
+
+      <div class="history-summary-strip" id="history-summary-strip">
+        <div class="history-stat">
+          <span class="history-stat-label">Record</span>
+          <strong class="mono" id="history-stat-record">0W-0L</strong>
+        </div>
+        <div class="history-stat">
+          <span class="history-stat-label">Win Rate</span>
+          <strong class="mono" id="history-stat-winrate">0%</strong>
+        </div>
+        <div class="history-stat">
+          <span class="history-stat-label">Realized P&amp;L</span>
+          <strong class="mono" id="history-stat-pnl">$0.00</strong>
+        </div>
+      </div>
+
+      <div class="history-toolbar">
+        <div class="history-filters" role="group" aria-label="Filter settled matchups">
+          <button type="button" class="pill active" data-hist-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="pill" data-hist-filter="wins" aria-pressed="false">Wins</button>
+          <button type="button" class="pill" data-hist-filter="losses" aria-pressed="false">Losses</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs" id="clear-history-btn">Clear</button>
+      </div>
+
+      <div class="history-ledger" id="history-ledger">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- NATIVE MODAL 6: TALE OF THE TAPE (QUICK-INSPECT) -->
+  <dialog id="tape-dialog" class="neon-dialog tape-dialog" closedby="any" aria-labelledby="tape-dialog-title">
+    <div class="dialog-shell">
+      <div class="slip-header">
+        <div>
+          <span class="volt-tag" id="tape-cat-badge">TALE OF THE TAPE</span>
+          <h2 id="tape-dialog-title" class="slip-title">SOL vs. ETH</h2>
+        </div>
+        <button type="button" class="icon-close-btn" id="close-tape-btn" aria-label="Close tale of the tape">✕</button>
+      </div>
+
+      <div class="tape-body">
+        <div class="tape-chart-panel">
+          <div class="forge-chart-head">
+            <span class="forge-spread-title" id="tape-spread-title">7D Relative Spread</span>
+            <div class="forge-chart-meta">
+              <span class="mono forge-spread-delta" id="tape-spread-delta">--</span>
+              <div class="tf-switch on-light" id="tape-tf-switch" role="group" aria-label="Tale of the tape timeframe">
+                <button type="button" class="tf-btn" data-tape-tf="24h" aria-pressed="false">24H</button>
+                <button type="button" class="tf-btn active" data-tape-tf="7d" aria-pressed="true">7D</button>
+              </div>
+            </div>
+          </div>
+          <div class="mini-chart-wrap interactive-chart-wrap">
+            <svg id="tape-chart" viewBox="0 0 460 125" preserveAspectRatio="none" role="img" aria-label="Tale of the tape spread chart"></svg>
+            <div class="chart-tooltip hidden" id="tape-chart-tooltip" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="tape-table" id="tape-table">
+          <!-- Populated dynamically with live funding, CLOB bid/ask, depth, leverage & margin mode -->
+        </div>
+
+        <div class="tape-funding-banner" id="tape-funding-banner"></div>
+
+        <div class="tape-actions">
+          <button type="button" class="btn btn-corner-a btn-lg" id="tape-back-left">Back Left</button>
+          <button type="button" class="btn btn-corner-b btn-lg" id="tape-back-right">Back Right</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- LIVE TOAST REGION (Top-Layer popover so toasts stay visible above native <dialog> modals) -->
+  <div class="toast-region" id="toast-region" popover="manual" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
