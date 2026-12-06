@@ -1,0 +1,431 @@
+/* ================= SPOTLIGHT MAIN EVENT (OBSIDIAN STAGE) ================= */
+.spotlight-stage {
+  background: var(--ink);
+  color: var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard-lg);
+  padding: 24px 28px 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 8% 18%, rgba(255, 69, 26, 0.2), transparent 42%),
+    radial-gradient(circle at 92% 18%, rgba(37, 65, 255, 0.24), transparent 44%);
+  pointer-events: none;
+}
+
+.spotlight-top, .spotlight-body {
+  position: relative;
+  z-index: 1;
+}
+
+.spotlight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.spotlight-label-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volt-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--volt);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.spotlight-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.72);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.spotlight-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spotlight-switcher {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spot-auto-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--volt);
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.spot-auto-btn:hover {
+  border-color: var(--volt);
+  background: rgba(232, 255, 59, 0.14);
+}
+
+.spot-auto-btn[aria-pressed="true"] {
+  color: rgba(244, 241, 234, 0.65);
+}
+
+.spotlight-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(244, 241, 234, 0.1);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.spotlight-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--volt);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@keyframes spot-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.spotlight-progress-bar.running {
+  animation: spot-progress 7000ms linear forwards;
+}
+
+.spotlight-stage.is-paused .spotlight-progress-bar.running {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-progress-bar.running {
+    animation: none;
+    transform: scaleX(0);
+  }
+}
+
+.spot-tab {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 241, 234, 0.78);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out;
+}
+
+.spot-tab:hover {
+  border-color: var(--volt);
+  color: #ffffff;
+}
+
+.spot-tab.active {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--bg);
+}
+
+.spot-tab:focus-visible,
+.spotlight-stage button:focus-visible {
+  outline-color: var(--volt);
+}
+
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.spotlight-matchup-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.spot-fighter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.token-crest {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #181714;
+  border: 1.5px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #ffffff;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 6px;
+}
+
+.spotlight-stage .token-crest {
+  border-color: rgba(244, 241, 234, 0.28);
+}
+
+.token-crest-sm {
+  width: 38px;
+  height: 38px;
+  font-size: 12px;
+  padding: 5px;
+}
+
+.token-crest-xs {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+  padding: 3px;
+}
+
+.token-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.spot-fighter-ticker {
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.spot-fighter-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.72);
+  margin-top: 4px;
+}
+
+.spot-vs {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 32px;
+  color: var(--volt);
+  padding: 0 4px;
+}
+
+.spotlight-tagline {
+  margin: 14px 0 18px;
+  font-size: 15px;
+  color: rgba(244, 241, 234, 0.82);
+  max-width: 52ch;
+}
+
+/* TUG OF WAR BAR */
+.tug-block {
+  margin-bottom: 18px;
+}
+
+.tug-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin-bottom: 7px;
+  gap: 8px;
+}
+
+.tug-track {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.tug-track.light {
+  background: var(--surface-muted);
+  border: 1.5px solid var(--ink);
+  height: 11px;
+}
+
+.tug-fill-a {
+  background: var(--corner-a);
+  height: 100%;
+  transition: width 220ms ease-out;
+}
+
+.tug-fill-b {
+  background: var(--corner-b);
+  height: 100%;
+  transition: width 220ms ease-out;
+}
+
+.spotlight-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+}
+
+.spotlight-actions .btn-corner-a,
+.spotlight-actions .btn-corner-b {
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+.btn-dark-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--bg);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.btn-dark-ghost:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.spotlight-chart-card {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.chart-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.chart-card-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(244, 241, 234, 0.72);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tf-switch {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tf-btn {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: rgba(244, 241, 234, 0.75);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tf-btn.active {
+  background: var(--volt);
+  color: var(--ink);
+  border-color: var(--volt);
+  font-weight: 700;
+}
+
+.spot-svg-wrap svg {
+  width: 100%;
+  height: 155px;
+  display: block;
+}
+
+.spot-chart-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.75);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tailwind-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tailwind-pill.on-dark {
+  background: rgba(232, 255, 59, 0.16);
+  color: var(--volt);
+  border: 1px solid rgba(232, 255, 59, 0.35);
+}
+
+.tailwind-pill.on-light {
+  background: #e9f9ef;
+  color: var(--pos);
+  border: 1px solid rgba(13, 138, 78, 0.3);
+}
+
+/* ================= SECTION HEADERS ================= */
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+

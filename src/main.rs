@@ -24,13 +24,34 @@ use crate::phoenix::{is_valid_symbol, AppState};
 use crate::tx::{
     build_deposit_usdc_tx, build_jupiter_swap_tx, build_matchup_close_tx, build_matchup_open_tx,
     build_onboard_tx, build_perp_order_tx, build_single_leg_close_tx, build_squad_close_tx,
-    build_squad_open_tx, build_withdraw_usdc_tx, fetch_jupiter_quote, fetch_trader_state,
-    fund_surfpool_wallet, send_signed_tx, submit_onboard_tx, surfpool_enabled,
-    BuildPerpShortRequest, CarryQuoteRequest, CarryQuoteResponse, DepositRequest,
+    build_squad_open_tx, build_withdraw_usdc_tx, confirm_tx_signature, fetch_jupiter_quote,
+    fetch_trader_state, fund_surfpool_wallet, send_signed_tx, submit_onboard_tx, surfpool_enabled,
+    BuildPerpShortRequest, CarryQuoteRequest, CarryQuoteResponse, ConfirmTxRequest, DepositRequest,
     MatchupCloseRequest, MatchupOpenRequest, OnboardRequest, SendSignedTxRequest,
     SingleLegCloseRequest, SquadCloseRequest, SquadOpenRequest, SubmitOnboardRequest,
     SurfpoolFundRequest,
 };
+
+/// Loads local `.env` key=value pairs into process env before tokio spawns threads.
+/// Existing environment variables always take precedence; values are never logged.
+fn load_local_dotenv() {
+    let Ok(contents) = std::fs::read_to_string(".env") else {
+        return;
+    };
+    for raw_line in contents.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if let Some((k, v)) = line.split_once('=') {
+            let key = k.trim();
+            let val = v.trim().trim_matches('"').trim_matches('\'');
+            if !key.is_empty() && std::env::var_os(key).is_none() {
+                std::env::set_var(key, val);
+            }
+        }
+    }
+}
 
 fn build_cors_layer() -> CorsLayer {
     if let Ok(raw) = std::env::var("ALLOWED_ORIGINS") {
@@ -52,8 +73,15 @@ fn build_cors_layer() -> CorsLayer {
         .allow_headers(Any)
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+fn main() -> anyhow::Result<()> {
+    load_local_dotenv();
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?;
+    rt.block_on(async_main())
+}
+
+async fn async_main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
             std::env::var("RUST_LOG").unwrap_or_else(|_| "neon=info,tower_http=info".to_string()),
@@ -95,6 +123,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/tx/squad/close", post(post_squad_close))
         .route("/api/tx/position/close", post(post_position_close))
         .route("/api/tx/send", post(post_send_signed_tx))
+        .route("/api/tx/confirm", post(post_confirm_tx))
         .route("/api/surfpool/fund", post(post_surfpool_fund))
         .route("/ws/prices", get(ws_prices))
         .route("/ws/orderbook/{symbol}", get(ws_orderbook))
@@ -617,6 +646,20 @@ async fn post_send_signed_tx(
     Json(req): Json<SendSignedTxRequest>,
 ) -> impl IntoResponse {
     match send_signed_tx(&state.http, &req).await {
+        Ok(resp) => Json(resp).into_response(),
+        Err(e) => (
+            StatusCode::BAD_GATEWAY,
+            Json(serde_json::json!({ "error": e.to_string() })),
+        )
+            .into_response(),
+    }
+}
+
+async fn post_confirm_tx(
+    State(state): State<AppState>,
+    Json(req): Json<ConfirmTxRequest>,
+) -> impl IntoResponse {
+    match confirm_tx_signature(&state.http, &req).await {
         Ok(resp) => Json(resp).into_response(),
         Err(e) => (
             StatusCode::BAD_GATEWAY,

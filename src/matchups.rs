@@ -187,6 +187,25 @@ fn to_fighter(m: &MarketSummary) -> MatchupFighter {
     }
 }
 
+/// True Phoenix gross-initial-margin max leverage for an equal-weighted dollar-neutral
+/// Long basket vs Short basket. Phoenix sums `initial_margin` across EVERY open leg
+/// (no cross-asset correlation discount), so total IM = stake * lev * (avg(1/M_L) + avg(1/M_S)).
+/// Leaving 5% headroom for taker fees & slippage yields floor(0.95 / (avg_im_L + avg_im_S)).
+pub fn compute_pair_max_leverage(long_levs: &[f64], short_levs: &[f64]) -> f64 {
+    if long_levs.is_empty() || short_levs.is_empty() {
+        return 1.0;
+    }
+    let avg_im_l =
+        long_levs.iter().map(|&l| 1.0 / l.max(1.0)).sum::<f64>() / long_levs.len() as f64;
+    let avg_im_r =
+        short_levs.iter().map(|&l| 1.0 / l.max(1.0)).sum::<f64>() / short_levs.len() as f64;
+    let total_im_rate = avg_im_l + avg_im_r;
+    if !(total_im_rate > 0.0) || !total_im_rate.is_finite() {
+        return 1.0;
+    }
+    (0.95 / total_im_rate).floor().max(1.0)
+}
+
 pub fn build_matchup_card(
     left: &MarketSummary,
     right: &MarketSummary,
@@ -199,7 +218,7 @@ pub fn build_matchup_card(
     // Long Left + Short Right earns Right's funding minus Left's funding
     let funding_edge_left_apr = right.annualized_funding_pct - left.annualized_funding_pct;
     let funding_edge_right_apr = left.annualized_funding_pct - right.annualized_funding_pct;
-    let max_pair_leverage = left.max_leverage.min(right.max_leverage).max(1.0);
+    let max_pair_leverage = compute_pair_max_leverage(&[left.max_leverage], &[right.max_leverage]);
     let cross_margin_ready = !left.isolated_only && !right.isolated_only;
 
     MatchupCard {
@@ -368,12 +387,9 @@ pub fn build_curated_squads(markets: &[MarketSummary]) -> Vec<SquadCard> {
             .sum::<f64>()
             / right_assets.len() as f64;
 
-        let max_pair_leverage = left_assets
-            .iter()
-            .chain(right_assets.iter())
-            .map(|a| a.max_leverage)
-            .fold(f64::INFINITY, f64::min)
-            .max(1.0);
+        let left_levs: Vec<f64> = left_assets.iter().map(|a| a.max_leverage).collect();
+        let right_levs: Vec<f64> = right_assets.iter().map(|a| a.max_leverage).collect();
+        let max_pair_leverage = compute_pair_max_leverage(&left_levs, &right_levs);
         let cross_margin_ready = left_assets
             .iter()
             .chain(right_assets.iter())
