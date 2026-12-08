@@ -53,7 +53,7 @@ pub async fn build_deposit_usdc_tx(
     let blockhash =
         blockhash_res.map_err(|e| anyhow!("RPC get_latest_blockhash failed ({}): {}", safe_rpc, e))?;
 
-    let ixs = prepend_compute_budget(body_ixs, 200_000, prio_fee);
+    let ixs = prepend_compute_budget(body_ixs, 450_000, prio_fee);
     let mut tx = Transaction::new_with_payer(&ixs, Some(&authority));
     tx.message.recent_blockhash = blockhash;
 
@@ -99,7 +99,7 @@ pub async fn build_withdraw_usdc_tx(
     let blockhash =
         blockhash_res.map_err(|e| anyhow!("RPC get_latest_blockhash failed ({}): {}", safe_rpc, e))?;
 
-    let ixs = prepend_compute_budget(body_ixs, 200_000, prio_fee);
+    let ixs = prepend_compute_budget(body_ixs, 450_000, prio_fee);
     let mut tx = Transaction::new_with_payer(&ixs, Some(&authority));
     tx.message.recent_blockhash = blockhash;
 

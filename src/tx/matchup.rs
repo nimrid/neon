@@ -323,7 +323,7 @@ pub async fn build_matchup_open_tx(
     let mut combined_body = Vec::with_capacity(long_ixs.len() + short_ixs.len());
     combined_body.extend(long_ixs.clone());
     combined_body.extend(short_ixs.clone());
-    let combined_ixs = prepend_compute_budget(combined_body, 650_000, prio_fee);
+    let combined_ixs = prepend_compute_budget(combined_body, 900_000, prio_fee);
 
     let mut atomic_tx = Transaction::new_with_payer(&combined_ixs, Some(&authority));
     atomic_tx.message.recent_blockhash = blockhash;
@@ -350,7 +350,7 @@ pub async fn build_matchup_open_tx(
         });
     }
 
-    let leg1_ixs = prepend_compute_budget(long_ixs, 400_000, prio_fee);
+    let leg1_ixs = prepend_compute_budget(long_ixs, 500_000, prio_fee);
     let mut tx1 = Transaction::new_with_payer(&leg1_ixs, Some(&authority));
     tx1.message.recent_blockhash = blockhash;
     let raw1 = bincode::serialize(&tx1)?;
@@ -363,7 +363,7 @@ pub async fn build_matchup_open_tx(
     }
     let pf1 = simulate_order_tx(&rpc, &tx1, &req.cluster, false).await;
 
-    let leg2_ixs = prepend_compute_budget(short_ixs, 400_000, prio_fee);
+    let leg2_ixs = prepend_compute_budget(short_ixs, 500_000, prio_fee);
     let mut tx2 = Transaction::new_with_payer(&leg2_ixs, Some(&authority));
     tx2.message.recent_blockhash = blockhash;
     let raw2 = bincode::serialize(&tx2)?;
@@ -529,7 +529,7 @@ pub async fn build_matchup_close_tx(
     let mut combined_body = Vec::with_capacity(close_long_ixs.len() + close_short_ixs.len());
     combined_body.extend(close_long_ixs.clone());
     combined_body.extend(close_short_ixs.clone());
-    let combined_ixs = prepend_compute_budget(combined_body, 650_000, prio_fee);
+    let combined_ixs = prepend_compute_budget(combined_body, 900_000, prio_fee);
 
     let mut atomic_tx = Transaction::new_with_payer(&combined_ixs, Some(&authority));
     atomic_tx.message.recent_blockhash = blockhash;
@@ -558,7 +558,7 @@ pub async fn build_matchup_close_tx(
 
     let mut txs = Vec::new();
     if !close_long_ixs.is_empty() {
-        let leg1_ixs = prepend_compute_budget(close_long_ixs, 400_000, prio_fee);
+        let leg1_ixs = prepend_compute_budget(close_long_ixs, 500_000, prio_fee);
         let mut tx1 = Transaction::new_with_payer(&leg1_ixs, Some(&authority));
         tx1.message.recent_blockhash = blockhash;
         let raw1 = bincode::serialize(&tx1)?;
@@ -571,7 +571,7 @@ pub async fn build_matchup_close_tx(
         });
     }
     if !close_short_ixs.is_empty() {
-        let leg2_ixs = prepend_compute_budget(close_short_ixs, 400_000, prio_fee);
+        let leg2_ixs = prepend_compute_budget(close_short_ixs, 500_000, prio_fee);
         let mut tx2 = Transaction::new_with_payer(&leg2_ixs, Some(&authority));
         tx2.message.recent_blockhash = blockhash;
         let raw2 = bincode::serialize(&tx2)?;
@@ -674,7 +674,7 @@ pub async fn build_single_leg_close_tx(
     let blockhash =
         blockhash_res.map_err(|e| anyhow!("RPC blockhash fetch failed ({}): {}", safe_rpc, e))?;
 
-    let ixs = prepend_compute_budget(close_ixs, 400_000, prio_fee);
+    let ixs = prepend_compute_budget(close_ixs, 500_000, prio_fee);
     let mut tx = Transaction::new_with_payer(&ixs, Some(&authority));
     tx.message.recent_blockhash = blockhash;
 

@@ -260,8 +260,8 @@ export function updateSlipUI() {
         ? `Atomic 1-Tx Phoenix Basket (${totalLegs} Cross-Margin Legs)`
         : `Auto-Packed Phoenix Basket (${totalLegs} Legs)`
       : isIso
-      ? "Phoenix Isolated + Cross Pair (650k CU Budget)"
-      : "Atomic 1-Tx Phoenix Cross-Margin Pair (650k CU)";
+      ? "Phoenix Isolated + Cross Pair (900k CU Budget)"
+      : "Atomic 1-Tx Phoenix Cross-Margin Pair (900k CU)";
 
   const tp = Math.max(5, Math.abs(parseFloat($("slip-tp").value) || 25));
   const sl = Math.max(5, Math.abs(parseFloat($("slip-sl").value) || 15));

@@ -62,7 +62,7 @@ async fn pack_and_simulate_squad_legs(
 
     for (lbl, ixs) in legs {
         let next_count = cur_batch.len() + 1;
-        let cu_limit = (320_000_u32 * next_count as u32).min(1_350_000);
+        let cu_limit = (350_000_u32 * next_count as u32).min(1_400_000);
         let mut candidate_body: Vec<Instruction> = cur_batch
             .iter()
             .flat_map(|(_, existing)| existing.iter().cloned())
@@ -88,7 +88,7 @@ async fn pack_and_simulate_squad_legs(
     let mut resolved: Vec<(Vec<String>, Vec<u8>, PreflightResult)> = Vec::new();
     let mut queue: std::collections::VecDeque<Vec<(String, Vec<Instruction>)>> = batches.into();
     while let Some(batch) = queue.pop_front() {
-        let cu_limit = (320_000_u32 * batch.len() as u32).min(1_350_000);
+        let cu_limit = (350_000_u32 * batch.len() as u32).min(1_400_000);
         let body_ixs: Vec<Instruction> = batch
             .iter()
             .flat_map(|(_, ixs)| ixs.iter().cloned())
