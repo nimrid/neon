@@ -3,3 +3,16 @@
 *.pdb
 .DS_Store
 .env
+
+# Pitch video & media production artifacts
+/video/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.aac
+

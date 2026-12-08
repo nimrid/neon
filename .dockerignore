@@ -1,0 +1,10 @@
+target/
+video/
+.git/
+.gitignore
+.env
+.env.*
+.DS_Store
+brand.md
+**/*.rs.bk
+
